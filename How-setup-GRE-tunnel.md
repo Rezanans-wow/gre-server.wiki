@@ -1,4 +1,4 @@
-This tutorial based, on Public Internet Answer
+This tutorial based, on Public Internet Answer, and fixed for pterodactyl panel usage
 
 ## Introduction
 
@@ -12,10 +12,10 @@ First of all, you must have two servers with root access. In this tutorial they 
 
 * Server A - the server that all the clients will connect to
   * IP: 198.51.100.1
-  * GRE tunnel internal IP: 10.0.0.1
+  * GRE tunnel internal IP: 11.0.0.1
 * Server B - the server which is actually running all the applications
   * IP: 203.0.113.1
-  * GRE tunnel internal IP: 10.0.0.2
+  * GRE tunnel internal IP: 11.0.0.2
 
 ## Step 1 - Module loading
 
@@ -66,7 +66,7 @@ Now create a new networking interface which will be the one using the GRE tunnel
 
 ```bash
 sudo ip tunnel add gre1 mode gre local 198.51.100.1 remote 203.0.113.1 ttl 255
-sudo ip addr add 10.0.0.1/30 dev gre1
+sudo ip addr add 11.0.0.1/30 dev gre1
 sudo ip link set gre1 up
 ```
 
@@ -74,7 +74,7 @@ Then, do the same on Server B changing the IPs:
 
 ```bash
 sudo ip tunnel add gre1 mode gre local 203.0.113.1 remote 198.51.100.1 ttl 255
-sudo ip addr add 10.0.0.2/30 dev gre1
+sudo ip addr add 11.0.0.2/30 dev gre1
 sudo ip link set gre1 up
 ```
 
@@ -83,13 +83,13 @@ sudo ip link set gre1 up
 On Server A do:
 
 ```bash
-ping 10.0.0.2
+ping 11.0.0.2
 ```
 
 And on Server B do:
 
 ```bash
-ping 10.0.0.1
+ping 11.0.0.1
 ```
 
 If the ping works then the GRE tunnel is correctly set up.
@@ -103,7 +103,7 @@ On Server B execute:
 ```bash
 sudo echo '100 GRE' >> /etc/iproute2/rt_tables
 sudo ip rule add from 10.0.0.0/30 table GRE
-sudo ip route add default via 10.0.0.1 table GRE
+sudo ip route add default via 11.0.0.1 table GRE
 ```
 
 ## Step 4 - NAT configuration 
@@ -133,7 +133,7 @@ sudo yum install curl
 and then:
 
 ```bash
-curl http://www.cpanel.net/showip.cgi --interface 10.0.0.2
+curl http://www.cpanel.net/showip.cgi --interface 11.0.0.2
 ```
 
 At the end you should see Server A's IP.
@@ -143,8 +143,8 @@ At the end you should see Server A's IP.
 On Server A run this commands to allow all the data going to and coming from Server B:
 
 ```bash
-sudo iptables -A FORWARD -d 10.0.0.2 -m state --state NEW,ESTABLISHED,RELATED -j ACCEPT
-sudo iptables -A FORWARD -s 10.0.0.2 -m state --state NEW,ESTABLISHED,RELATED -j ACCEPT
+sudo iptables -A FORWARD -d 11.0.0.2 -m state --state NEW,ESTABLISHED,RELATED -j ACCEPT
+sudo iptables -A FORWARD -s 11.0.0.2 -m state --state NEW,ESTABLISHED,RELATED -j ACCEPT
 ```
 
 Then, we want to forward all our data from Server A to Server B.
@@ -152,7 +152,7 @@ Then, we want to forward all our data from Server A to Server B.
 Execute on Server A:
 
 ```bash
-sudo iptables -t nat -A PREROUTING -d 198.51.100.1 -p PROTO -m PROTO --dport PORT -j DNAT --to-destination 10.0.0.2
+sudo iptables -t nat -A PREROUTING -d 198.51.100.1 -p PROTO -m PROTO --dport PORT -j DNAT --to-destination 11.0.0.2
 ```
 
 replacing PROTO and PORT with your actual ones.
@@ -160,7 +160,7 @@ replacing PROTO and PORT with your actual ones.
 For example, to forward all the data to a Webserver (Port TCP 80) we have to run:
 
 ```bash
-sudo iptables -t nat -A PREROUTING -d 198.51.100.1 -p TCP -m TCP --dport 80 -j DNAT --to-destination 10.0.0.2
+sudo iptables -t nat -A PREROUTING -d 198.51.100.1 -p TCP -m TCP --dport 80 -j DNAT --to-destination 11.0.0.2
 ```
 
 We must do it for each port we are using.
