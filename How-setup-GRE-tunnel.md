@@ -1,4 +1,4 @@
-This tutorial based, on Public Internet Answer, and fixed for pterodactyl panel usage
+This tutorial based, on Public Internet Answer
 
 ## Introduction
 
@@ -102,7 +102,7 @@ On Server B execute:
 
 ```bash
 sudo echo '100 GRE' >> /etc/iproute2/rt_tables
-sudo ip rule add from 10.0.0.0/30 table GRE
+sudo ip rule add from 11.0.0.0/30 table GRE
 sudo ip route add default via 11.0.0.1 table GRE
 ```
 
@@ -113,7 +113,7 @@ NAT is used to pass data over our GRE and out the other end.
 On Server A run:
 
 ```bash
-iptables -t nat -A POSTROUTING -s 10.0.0.0/30 ! -o gre+ -j SNAT --to-source 198.51.100.1
+iptables -t nat -A POSTROUTING -s 11.0.0.0/30 ! -o gre+ -j SNAT --to-source 198.51.100.1
 ```
 
 To test the outbound connection execute on Server B this commands:
